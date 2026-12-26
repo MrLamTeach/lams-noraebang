@@ -4,9 +4,9 @@ A karaoke machine in the browser: numbered songbook, queue, colour-fill lyrics w
 
 **Open it:** https://mrlamteach.github.io/lams-noraebang/
 
-## Adding chart hits
+## Chart hits
 
-The songbook lists chart hits by title and artist only. To sing one on the TV:
+Many chart hits play on the TV straight away, through YouTube's own player. To add a video to one that doesn't, or swap a video (press **Edit**):
 
 1. Press **Karaoke video** and copy the link of a video you like.
 2. Press **Add video or track**, paste the link and save.
