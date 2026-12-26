@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Lam's Noraebang</title>
+<meta name="claude:search" content="A karaoke machine (noraebang) in the browser. Search a songbook of pop and K-pop by title, artist or number, queue songs, and sing along to lyrics that fill with colour over romanised Korean. Includes original songs with built-in backing tracks and a guide voice, plus a loader for your own tracks and lyrics. Looks like a TV in a berry-red karaoke room with disco lights and a blue song list.">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gothic+A1:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--wall:#5a1036;--deep:#38081f;--blue:#1226a0;--blue2:#0b176b;--sel:#5fdcff;--mint:#8df5b4;--hot:#ff3f8e;--ink:#fff;--soft:#f3c9dc}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--wall);color:var(--ink);font:500 16px/1.5 "Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+button,.btn{min-height:44px;padding:8px 16px;border:0;border-radius:10px;background:#7d1f50;color:#fff;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.2}
+button:hover,.btn:hover{background:#9a2c66}button:disabled{opacity:.4;cursor:default}
+.hot{background:var(--hot);color:#2a0013}.hot:hover{background:#ff6ba9}
+button[aria-pressed=true]{background:var(--sel);color:#04123f}
+:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+h1,h2,h3,p{margin:0}h1,h2{font-family:Jua,"Gothic A1",sans-serif;font-weight:400;line-height:1.1}h2{font-size:26px}
+[hidden]{display:none!important}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#room{position:relative;overflow:hidden;padding-block:18px 26px;background:var(--wall)}
+#lights{position:absolute;inset:-30%;pointer-events:none;animation:spin 60s linear infinite}
+#lights i{position:absolute;border-radius:50%;opacity:.55}
+@keyframes spin{to{transform:rotate(360deg)}}
+#lights.off{display:none}
+#room header{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+h1{font-size:clamp(26px,4vw,38px)}
+#tv{position:relative;container-type:size;aspect-ratio:16/9;max-height:74vh;width:100%;margin:auto;background:#050a30;border:clamp(7px,1.2vw,14px) solid #0c0c10;border-bottom-width:clamp(14px,2.2vw,26px);border-radius:10px;box-shadow:0 0 0 2px #34343d,0 18px 0 -6px #2a0517;overflow:hidden}
+#tv:fullscreen{max-height:none;width:100vw;height:100vh;border:0;border-radius:0}
+#bg{position:absolute;inset:0;width:100%;height:100%}
+#top{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;gap:10px;padding:.7cqw 1.4cqw;background:#000a;font-weight:700;font-size:max(13px,1.9cqw)}
+#top span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#top b{color:var(--mint)}
+#nextup{color:var(--sel);flex:0 1 auto}
+#roll{position:absolute;left:0;right:0;top:11%;height:21%;width:100%}
+#lyr{position:absolute;inset:auto 0 5%;padding-inline:3cqw;display:grid;gap:2.2cqh}
+.line{min-height:17cqh;display:flex;flex-wrap:wrap;align-items:flex-end;font-family:Jua,"Gothic A1",sans-serif;line-height:1.05;column-gap:.32em}
+.line:nth-child(2){justify-content:flex-end}
+.w{display:inline-flex}.s{display:inline-flex;flex-direction:column;align-items:center}
+.line{isolation:isolate}.g{position:relative;white-space:pre;color:#fff}
+.g::before{content:attr(data-t);position:absolute;left:0;top:0;z-index:-1;-webkit-text-stroke:.16em #0a1a78}
+.g::after{content:attr(data-t);position:absolute;left:0;top:0;color:#4fc3ff;-webkit-text-stroke:.16em #fff;paint-order:stroke fill;clip-path:inset(-20% calc(121% - var(--p,0%)) -20% -20%)}
+.r{font-size:.46em;padding-inline:.12em;color:#fff6a8;-webkit-text-stroke:.2em #0a1a78;paint-order:stroke fill;line-height:1.25}
+.r.on{color:#ff9ccb}
+.mean{flex-basis:100%;font:700 max(12px,1.9cqw)/1.25 "Gothic A1",sans-serif;color:#fff;-webkit-text-stroke:.2em #0008;paint-order:stroke fill}
+.line:nth-child(2) .mean{text-align:right}
+#count{position:absolute;left:4cqw;bottom:49cqh;display:flex;gap:1cqw}
+#count i{width:2.4cqw;height:2.4cqw;border-radius:50%;background:var(--hot);border:.3cqw solid #fff}
+.card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1.6cqh;padding:9cqh 5cqw 4cqh}
+.card .big{font:400 clamp(26px,8.4cqw,110px)/1.05 Jua,sans-serif;-webkit-text-stroke:.14em #0a1a78;paint-order:stroke fill}
+.card p{font-weight:700;font-size:clamp(14px,2.5cqw,30px);-webkit-text-stroke:.2em #0a1a78cc;paint-order:stroke fill}
+#score .num{font:400 clamp(70px,24cqw,300px)/.9 Jua,sans-serif;color:#fff;-webkit-text-stroke:.1em var(--hot);paint-order:stroke fill}
+#yt{position:absolute;inset:max(34px,4.4cqw) 0 0;background:#000}#yt iframe{width:100%;height:100%;border:0;display:block}
+#tap{position:absolute;right:3cqw;top:14%;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:600px){#tv{aspect-ratio:1/1}#lyr{bottom:4%}.line{min-height:22cqh}#count{bottom:56cqh;}#count i{width:4cqw;height:4cqw}.r{font-size:.56em}#roll{top:12%;height:18%}}
+</style>
+<section id="room"><div id="lights" aria-hidden="true"></div>
+<div class="wrap"><header><h1>Lam's Noraebang</h1><button id="full">Full screen</button></header>
+<div id="tv">
+ <canvas id="bg" aria-hidden="true"></canvas><canvas id="roll" aria-hidden="true"></canvas>
+ <div id="top"><span id="now"><b>노래방</b> Ready</span><span id="nextup"></span></div>
+ <div id="count" hidden></div><div id="lyr" aria-live="off"></div>
+ <div id="yt" hidden></div>
+ <div class="card" id="idle"><div class="big">노래 시작!</div><p>Pick a song below, or enter its number on the remote</p><button class="hot" id="first">Sing Neon Shower</button></div>
+ <div class="card" id="title" hidden><div class="big" id="tt"></div><p id="ta"></p><p id="tc"></p></div>
+ <div class="card" id="score" hidden><p id="sh"></p><div class="num" id="sn"></div><p id="sm"></p><button class="hot" id="snext">Continue</button></div>
+ <div id="tap" hidden><button id="tapundo">Undo</button><button id="tapbtn" class="hot">Tap as each line starts</button><button id="tapdone">Save timing</button></div>
+</div></div></section>
+
+<style>
+#deck{background:var(--deep);padding-block:16px}
+#deck .wrap{display:grid;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#seek{flex:1 1 160px;accent-color:var(--hot);height:44px}
+.dial{display:inline-flex;align-items:center;gap:4px;background:#571034;border-radius:10px;padding-left:12px;font-weight:700}
+.dial output{min-width:3.4em;text-align:center}.dial button{min-width:44px;padding:0;font-size:20px}
+.vol{display:inline-flex;align-items:center;gap:8px;font-weight:700}.vol input{width:120px;height:44px;accent-color:var(--sel)}
+#msg{color:var(--soft);font-size:15px;min-height:1.5em}
+</style>
+<section id="deck" aria-label="Machine controls"><div class="wrap">
+ <div class="row"><button id="play" class="hot">Play</button><button id="restart">Restart</button><button id="skip">Skip song</button><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position in song"><span id="clock">0:00</span></div>
+ <div class="row">
+  <span class="dial">Key <button id="kd" aria-label="Key down">−</button><output id="ko">0</output><button id="ku" aria-label="Key up">+</button></span>
+  <span class="dial">Tempo <button id="td" aria-label="Slower">−</button><output id="to">100%</output><button id="tu" aria-label="Faster">+</button></span>
+  <label class="vol">Backing <input type="range" id="vm" min="0" max="100" value="80"></label>
+  <label class="vol">Guide voice <input type="range" id="vg" min="0" max="100" value="45"></label></div>
+ <div class="row">
+  <button id="rom" aria-pressed="true">Romanisation</button><button id="han" aria-pressed="true">Hangul</button><button id="mea" aria-pressed="false">English meaning</button>
+  <button id="cut" aria-pressed="false">Reduce vocals</button><button id="mic" aria-pressed="false">Mic scoring</button><button id="lit" aria-pressed="true">Disco lights</button></div>
+ <p id="msg" role="status">Space plays and pauses. Arrow left and right jump by line.</p>
+</div></section>
+
+<style>
+#book{background:var(--blue);padding-block:28px 40px}
+#book .wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
+#book .btn,#book button{background:#2b45d4}#book .btn:hover,#book button:hover{background:#4560ef}
+#book .hot{background:var(--hot)}#book .hot:hover{background:#ff6ba9}#book button[aria-pressed=true]{background:var(--sel)}
+#q{width:100%;min-height:48px;padding:8px 14px;border:3px solid #fff;border-radius:10px;background:var(--blue2);font-size:18px;margin-block:12px}
+#q::placeholder{color:#c3cbff}
+#list{list-style:none;margin:14px 0 0;padding:0}
+#list li{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:8px 10px;border-bottom:1px solid #3c52d6}
+#list li.sel{background:var(--sel);color:#04123f}
+#list .no{font-weight:900;font-variant-numeric:tabular-nums}
+#list strong{display:block;font-size:18px;line-height:1.25}#list small{font-size:14px;color:var(--mint);font-weight:700}#list li.sel small{color:#0b4a35}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.acts>*{padding-inline:12px;font-size:15px}
+#side{display:grid;gap:26px;position:sticky;top:16px}
+#lcd{background:#cfe8c2;color:#0f2413;border-radius:8px;padding:8px 14px;margin-block:10px;font-weight:900;min-height:64px}
+#lcd b{display:block;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#pad button{font-size:20px;min-height:50px}#pad .t{font-size:15px;padding-inline:4px}
+#queue,#hist{margin:10px 0 0;padding:0;list-style:none}#queue li,#hist li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #3c52d6;padding-block:4px;min-height:48px}
+.hint{color:#dfe4ff;font-size:15px;max-width:66ch}
+dialog{width:min(680px,calc(100vw - 24px));max-height:92vh;border:0;border-radius:14px;background:#fff;color:#1b0a14;padding:22px}
+dialog::backdrop{background:#1b0010cc}dialog form{display:grid;gap:14px}dialog label{display:grid;gap:4px;font-weight:700}
+dialog input,dialog textarea{border:2px solid #8a6076;border-radius:8px;padding:9px 12px;min-height:44px;background:#fff;color:#1b0a14;width:100%}
+dialog textarea{min-height:170px;resize:vertical}dialog small{font-weight:500;color:#5b3a4b;font-size:14px}
+#prev{background:#f7e6ee;border-radius:8px;padding:10px 12px;font-size:15px;white-space:pre-line;max-height:130px;overflow:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:860px){#book .wrap{grid-template-columns:minmax(0,1fr)}#side{position:static;order:-1}}
+@media(max-width:600px){#list li{grid-template-columns:46px minmax(0,1fr);padding-inline:4px}.acts{grid-column:2;justify-content:flex-start}.two{grid-template-columns:1fr}}
+</style>
+<section id="book"><div class="wrap">
+<div><h2>노래찾기 · Find a song</h2>
+ <input id="q" type="search" placeholder="Title, artist, romanised title or number" aria-label="Find a song" autocomplete="off">
+ <div class="row" id="tabs"></div>
+ <p class="hint" style="margin-top:12px">Songs marked “Sing” play right here. <span id="how"></span></p>
+ <ul id="list"></ul></div>
+<aside id="side">
+ <div><h2>Remote</h2><div id="lcd"><b id="code">----</b><span id="cname">Enter a song number</span></div><div id="pad"></div></div>
+ <div><h2>Up next</h2><ul id="queue"></ul></div>
+ <div><h2>Sung tonight</h2><ul id="hist"></ul></div>
+ <button id="add" class="hot">Load my own song</button>
+ <div><label class="btn" for="many" style="width:100%">Load many files at once</label><input id="many" type="file" multiple accept="audio/*,.lrc,.txt" style="position:absolute;opacity:0;width:1px;height:1px"><p class="hint" style="margin-top:8px">Name each pair alike, such as “IU - Good Day.mp3” and “IU - Good Day.lrc”. They attach to the matching song in the list.</p></div>
+</aside></div></section>
+
+<dialog id="dlg" aria-labelledby="dh"><form id="frm" method="dialog">
+ <h2 id="dh">Load a song</h2>
+ <div class="two"><label>Title<input id="ft" required maxlength="90"></label><label>Artist<input id="fa" maxlength="90"></label></div>
+ <label>Audio file <small>MP3 or WAV from your device. A normal recording works too: “Reduce vocals” turns down the singer. Optional.</small><input id="ff" type="file" accept="audio/*"></label>
+ <label>Karaoke video link <small id="fyh">A YouTube link to use for this song.</small><input id="fy" placeholder="https://www.youtube.com/watch?v=" inputmode="url"></label>
+ <label>Lyrics <small>One line per row. Timed LRC lyrics start in sync; plain text is timed by tapping along once.</small><textarea id="fl" placeholder="[00:12.50] First line&#10;[00:16.00] 둘째 줄"></textarea></label>
+ <div id="prev" hidden></div>
+ <label>Lyrics file <small>.lrc or .txt, instead of pasting</small><input id="flf" type="file" accept=".lrc,.txt,text/plain"></label>
+ <small>Your track and lyrics stay in this browser only.</small>
+ <div class="row"><button class="hot" id="fsave" value="ok">Save song</button><button type="button" id="fcancel">Cancel</button><button type="button" id="fdel" hidden>Delete song</button></div>
+</form></dialog>
+
+<script src="songs.js"></script>
+<script src="app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>
