@@ -18,4 +18,6 @@ You can also load your own audio with .lrc or .txt lyrics. Links, tracks and lyr
 
 - `index.html`: page layout and styles
 - `songs.js`: romanisation, the built-in songs and the songbook list
-- `app.js`: playback, backing band, lyrics, scoring and controls
+- `audio.js`: the backing band, guide voice and saved songs
+- `player.js`: playback, YouTube, lyrics, scoring and scenery
+- `controls.js`: songbook, remote, buttons and song loading
