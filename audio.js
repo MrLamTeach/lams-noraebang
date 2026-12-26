@@ -7,6 +7,7 @@ const say=t=>$('msg').textContent=t;
 const all=()=>[...mine,...SONGS,...HITS.filter(h=>!mine.some(m=>m.n===h.n))];
 const find=n=>all().find(s=>s.n===n);
 const WEB=/^https?:$/.test(location.protocol)&&!window.claude&&!/claude/i.test(location.hostname);
+if(WEB)HITS.forEach(h=>{if(h.yt)Object.assign(h,{hit:0,mine:1,lines:[],preset:1})});
 const can=s=>!s.hit&&(!s.mine||s.lines.length||s.audio||(s.yt&&WEB));
 const ytid=t=>(String(t).match(/(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live)\/)([\w-]{11})/)||[])[1]||'';
 const label=s=>s.title+(s.en?` (${s.en})`:'');
