@@ -160,6 +160,53 @@ p|Flowers||Miley Cyrus
 p|Levitating||Dua Lipa
 p|Wonderwall||Oasis`.split('\n').map((l,i)=>{const[g,title,en,artist]=l.split('|');return{n:2001+i,g,title,en,artist,hit:1}});
 
+/* Karaoke videos on YouTube (song number, video id), played through YouTube's own player */
+const VIDEOS=`2001 0eZ7U9_0nJE
+2002 XKNAOZEzvGY
+2003 McZqTE7vv7c
+2004 ikCksEDHjp8
+2005 d5ValQHR_9A
+2006 vm-eHFZpP-I
+2008 8FPKUhHyqvo
+2009 9F3bo-bu07s
+2010 mY8uE2YlVGs
+2011 3sIQ5bhT2V0
+2012 S_KNV0_LvCM
+2013 eNdki1GziRE
+2014 AaT_toG4gCQ
+2019 nTL2KONavNQ
+2020 OVwHRL3IUi8
+2021 oDG_GhmUcPI
+2022 NbmtT4n2hyk
+2023 Glcf-665ZkM
+2024 6_E9uOr3kag
+2025 p3XgUpNd9w8
+2026 KzbGhGU5Nis
+2027 6d3gUqQJZIk
+2028 lddAkNQk3R0
+2030 KQUGe-LYXsw
+2031 P3OhQDl4L70
+2039 6HK1fFRiSac
+2040 Sc4zuBwM9nI
+2041 Irto8j9ULZw
+2042 WACGS6_8lss
+2047 J15TV9vUXmI
+2052 gWCGFjSH5HI
+2053 qG520Uw8lUA
+2056 WHayJZ3eMcE
+2057 9Lxm0iSnKNc
+2058 _uORhCSX2f8
+2059 LOd3u6FtkAk
+2061 -i5MU14JLdw
+2062 N2ScieGmSGQ
+2063 c8wn2fMYvns
+2066 c1X3Lg7RVkk
+2069 NxilU56kPu0
+2074 C3y6jGCXiUA
+2075 dJa-R_Pdyo0
+2081 fO4wsNsXtDg`.split('\n').map(l=>l.split(' '));
+VIDEOS.forEach(([n,yt])=>{const h=HITS.find(h=>h.n===+n);if(h)h.yt=yt});
+
 /* ---------- Compile a song into lines, notes and band events (time in eighths) ---------- */
 const LEN={'_':2,'.':3,'=':4,':':6};
 function tok(s){return s.split('~').map(p=>{const m=p.match(/^(r|[+-]?\d)([_.=:]?)$/);let deg=null;if(m[1]!=='r'){deg=+m[1].slice(-1)-1+(m[1][0]==='+'?7:m[1][0]==='-'?-7:0)}return{deg,d:LEN[m[2]]||1}})}
