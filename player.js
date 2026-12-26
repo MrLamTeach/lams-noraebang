@@ -4,7 +4,7 @@ const loadYT=()=>ytApi??=new Promise((ok,no)=>{window.onYouTubeIframeAPIReady=ok
 async function openVid(s,me){
   await loadYT();if(me!==token)return null;$('yt').hidden=false;$('yt').innerHTML='<div></div>';const v={ended:false};
   return new Promise((ok,no)=>{const y=new YT.Player($('yt').firstChild,{width:'100%',height:'100%',videoId:s.yt,playerVars:{playsinline:1,rel:0},events:{
-    onReady(){v.y=y;y.setVolume(opt.vm);ok(v)},onError(){no();if(vid===v){idle();say(`That video can’t be played outside YouTube. Try another link for ${label(s)}.`)}},
+    onReady(){v.y=y;y.setVolume(opt.vm);ok(v)},onError(){no();if(vid===v){idle();say(`That video can’t be played outside YouTube. Use its YouTube button, or Edit to paste another link.`)}},
     onStateChange(e){if(vid!==v||!cur)return;if(e.data===0)v.ended=true;if(e.data===1){cur.k.len=y.getDuration()||1e9;if(state==='pause'){state='play';ui()}}if(e.data===2&&state==='play'){state='pause';ui()}}}});
     Object.defineProperties(v,{currentTime:{get:()=>y.getCurrentTime?.()||0,set:t=>y.seekTo(t,true)},playbackRate:{set:r=>y.setPlaybackRate(r)}});v.play=async()=>y.playVideo();v.pause=()=>y.pauseVideo();v.close=()=>y.destroy()})}
 let at0=0,pos0=0,evI=0,noI=0,timer,url,titleUntil=0,syncing=null,clockT=0;
@@ -21,7 +21,7 @@ async function start(s,sync){
   audio();const me=++token;ac.resume();stopAll();cur=s;key=0;dials();hits=voiced=heard=0;
   if(s.mine){let d=0;if(s.audio){if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(s.audio);el.src=url;
       try{await new Promise((ok,no)=>{el.onloadedmetadata=ok;el.onerror=no;setTimeout(no,8000)});d=isFinite(el.duration)?el.duration:0}catch{if(me===token){idle();say('That audio file could not be read. Try an MP3 or WAV.')}return}}
-    if(!s.audio&&s.yt&&WEB&&!sync){try{const v=await openVid(s,me);if(me!==token||!v)return;vid=v}catch{if(me===token){idle();say(`That video could not be played here. Try another link for ${label(s)}.`)}return}}
+    if(!s.audio&&s.yt&&WEB&&!sync){try{const v=await openVid(s,me);if(me!==token||!v)return;vid=v}catch{if(me===token){idle();say(`${label(s)} could not be played here. Use its YouTube button, or Edit to paste another link.`)}return}}
     if(me!==token)return;s.k=vid?{lines:[],notes:[],bars:[],len:1e9}:compileMine(s,d)}else compile(s);
   syncing=sync?{i:0,t:[]}:null;$('tap').hidden=!sync;
   $('idle').hidden=$('score').hidden=true;$('title').hidden=false;$('tt').textContent=s.title;$('ta').textContent=[s.en||(/[가-힣]/.test(s.title)?romLine(s.title):''),s.artist].filter(Boolean).join(' · ');
